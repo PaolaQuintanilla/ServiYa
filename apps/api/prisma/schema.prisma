@@ -1,0 +1,90 @@
+// A la orden — Prisma schema.
+// PostGIS is enabled via the postgresqlExtensions preview feature; the
+// geography column is modelled as Unsupported (Prisma has no native geography
+// type) and queried with raw ST_DWithin SQL. See providers.repository.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// PostGIS is provided by the postgis/postgis Docker image (the extension and its
+// helper schemas are pre-installed), so Prisma does not manage extensions here —
+// that avoids migrate treating the pre-installed postgis objects as drift. The
+// schema is applied with `prisma db push`; see apps/api package scripts.
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SEEKER
+  PROVIDER
+  BOTH
+  ADMIN
+}
+
+enum PriceType {
+  FIXED
+  HOURLY
+  QUOTE
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @unique
+  role      Role     @default(SEEKER)
+  createdAt DateTime @default(now())
+
+  providerProfile ProviderProfile?
+}
+
+model ProviderProfile {
+  id              String  @id @default(uuid()) @db.Uuid
+  userId          String  @unique @db.Uuid
+  displayName     String
+  bio             String  @default("")
+  avgRating       Decimal @default(0) @db.Decimal(3, 2)
+  totalJobs       Int     @default(0)
+  serviceRadiusKm Int     @default(10)
+  isAvailable     Boolean @default(true)
+
+  // Denormalised coordinates for display; baseLocation (PostGIS geography) is
+  // the source of truth for radius search and is populated via raw SQL.
+  lat          Float
+  lng          Float
+  baseLocation Unsupported("geography(Point, 4326)")?
+
+  createdAt DateTime @default(now())
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  services ProviderService[]
+}
+
+model ServiceCategory {
+  id       String  @id @default(uuid()) @db.Uuid
+  slug     String  @unique
+  name     String
+  parentId String? @db.Uuid
+
+  parent   ServiceCategory?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children ServiceCategory[] @relation("CategoryTree")
+  services ProviderService[]
+}
+
+model ProviderService {
+  id          String    @id @default(uuid()) @db.Uuid
+  providerId  String    @db.Uuid
+  categoryId  String    @db.Uuid
+  title       String
+  description String    @default("")
+  priceType   PriceType
+  priceAmount Decimal?  @db.Decimal(10, 2)
+  currency    String    @default("USD")
+  isActive    Boolean   @default(true)
+
+  provider ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  category ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([providerId])
+  @@index([categoryId])
+}

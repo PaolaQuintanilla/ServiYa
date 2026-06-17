@@ -1,0 +1,14 @@
+import { z } from 'zod';
+
+/** Validated process environment. Parsed once at bootstrap via ConfigModule. */
+export const envSchema = z.object({
+  DATABASE_URL: z.string().url(),
+  PORT: z.coerce.number().int().positive().default(4000),
+  WEB_ORIGIN: z.string().url().default('http://localhost:3000'),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export function validateEnv(config: Record<string, unknown>): Env {
+  return envSchema.parse(config);
+}

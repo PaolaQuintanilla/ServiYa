@@ -10,7 +10,8 @@ services:
       POSTGRES_PASSWORD: alaorden_dev
       POSTGRES_DB: alaorden
     ports:
-      - "5432:5432"
+      # Published on 5433 to coexist with a native host PostgreSQL on 5432.
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:

@@ -1,8 +1,33 @@
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { ZodValidationPipe } from 'nestjs-zod';
 import { AppModule } from './app.module';
+
+// NOTE: nestjs-zod's patchNestJsSwagger() deep-imports a @nestjs/swagger
+// internal that v11's exports map no longer exposes, so we skip it. Swagger
+// still documents routes; Zod DTO bodies just render without full schema
+// detail until nestjs-zod ships v11 compatibility.
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Domain routes live under /api; the scaffold's GET / stays at the root so
+  // the run-api smoke check (Hello World!) keeps working.
+  app.setGlobalPrefix('api', { exclude: ['/'] });
+  app.useGlobalPipes(new ZodValidationPipe());
+  app.enableCors({
+    origin: process.env.WEB_ORIGIN ?? 'http://localhost:3000',
+    credentials: true,
+  });
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('A la orden API')
+    .setDescription('Seeker discovery slice')
+    .setVersion('0.1')
+    .build();
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('api/docs', app, document);
+
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap();
+void bootstrap();
