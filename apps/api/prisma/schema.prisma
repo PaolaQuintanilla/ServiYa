@@ -29,18 +29,74 @@ enum PriceType {
   QUOTE
 }
 
+// Better Auth core models (user/session/account/verification). Better Auth
+// generates the string `id` and manages these tables; `role`/`onboardedAt` are
+// app-owned additionalFields (role uses the Prisma enum; Better Auth treats it
+// as a string). The Prisma client accessors (prisma.user/session/...) match the
+// names Better Auth expects.
 model User {
-  id        String   @id @default(uuid()) @db.Uuid
-  email     String   @unique
-  role      Role     @default(SEEKER)
-  createdAt DateTime @default(now())
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
+  // App fields. role itself defaults to SEEKER, so onboardedAt is the source of
+  // truth for "has finished onboarding".
+  role        Role      @default(SEEKER)
+  onboardedAt DateTime?
+
+  sessions        Session[]
+  accounts        Account[]
   providerProfile ProviderProfile?
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 model ProviderProfile {
   id              String  @id @default(uuid()) @db.Uuid
-  userId          String  @unique @db.Uuid
+  // Text FK to Better Auth's User.id (a generated string, not a uuid).
+  userId          String  @unique
   displayName     String
   bio             String  @default("")
   avgRating       Decimal @default(0) @db.Decimal(3, 2)

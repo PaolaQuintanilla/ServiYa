@@ -14,4 +14,9 @@ export type {
   Paginated,
   ProviderSearchQuery,
   PaginatedProviderSummary,
+  UserRole,
+  RoleSelection,
+  SignUpInput,
+  SignInInput,
+  CurrentUser,
 } from '@a-la-orden/validation';

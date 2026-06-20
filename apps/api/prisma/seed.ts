@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { PrismaClient, PriceType } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -345,8 +346,15 @@ async function main() {
   for (const p of providers) {
     const lat = CENTER.lat + p.dLat;
     const lng = CENTER.lng + p.dLng;
+    // Sample providers won't log in; give them a Better-Auth-shaped user row.
     const user = await prisma.user.create({
-      data: { email: p.email, role: 'PROVIDER' },
+      data: {
+        id: randomUUID(),
+        name: p.displayName,
+        email: p.email,
+        emailVerified: true,
+        role: 'PROVIDER',
+      },
     });
     const profile = await prisma.providerProfile.create({
       data: {

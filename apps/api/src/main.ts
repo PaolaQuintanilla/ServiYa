@@ -9,7 +9,9 @@ import { AppModule } from './app.module';
 // detail until nestjs-zod ships v11 compatibility.
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  // Better Auth needs the raw request body; @thallesp/nestjs-better-auth
+  // re-adds JSON/urlencoded parsing for non-auth routes (see AuthModule.forRoot).
+  const app = await NestFactory.create(AppModule, { bodyParser: false });
 
   // Domain routes live under /api; the scaffold's GET / stays at the root so
   // the run-api smoke check (Hello World!) keeps working.

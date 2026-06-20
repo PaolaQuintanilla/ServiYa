@@ -1,6 +1,8 @@
 import type {
+  CurrentUser,
   PaginatedProviderSummary,
   ProviderDetail,
+  RoleSelection,
   ServiceCategoryTree,
 } from '@a-la-orden/shared-types';
 
@@ -65,4 +67,15 @@ export function searchProviders(
 
 export function getProvider(id: string): Promise<ProviderDetail> {
   return apiFetch<ProviderDetail>(`/providers/${id}`);
+}
+
+// --- Authenticated endpoints (Better Auth session cookie) ---
+
+/** Set the current user's role during onboarding. Auth is the session cookie. */
+export function setRole(body: RoleSelection): Promise<CurrentUser> {
+  return apiFetch<CurrentUser>('/account/role', {
+    method: 'POST',
+    credentials: 'include',
+    body: JSON.stringify(body),
+  });
 }

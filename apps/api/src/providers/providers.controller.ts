@@ -10,7 +10,9 @@ import {
   ProviderDetailDto,
   ProviderSearchQueryDto,
 } from './dto/provider.dto';
+import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 
+@AllowAnonymous()
 @ApiTags('providers')
 @Controller('providers')
 export class ProvidersController {

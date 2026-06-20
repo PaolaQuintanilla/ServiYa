@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { MapPin } from 'lucide-react';
+import { AuthNav } from './auth-nav';
 
-/** Server-component top nav. */
+/** Server-component top nav (Clerk auth UI renders as a client island). */
 export function SiteHeader() {
   return (
     <header className="border-b border-border/60 bg-background/80 backdrop-blur">
@@ -20,6 +21,7 @@ export function SiteHeader() {
           >
             Browse providers
           </Link>
+          <AuthNav />
         </nav>
       </div>
     </header>

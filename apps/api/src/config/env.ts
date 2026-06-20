@@ -5,6 +5,9 @@ export const envSchema = z.object({
   DATABASE_URL: z.string().url(),
   PORT: z.coerce.number().int().positive().default(4000),
   WEB_ORIGIN: z.string().url().default('http://localhost:3000'),
+  // Better Auth — secret signs sessions; URL is this API's own base URL.
+  BETTER_AUTH_SECRET: z.string().min(16),
+  BETTER_AUTH_URL: z.string().url().default('http://localhost:4000'),
 });
 
 export type Env = z.infer<typeof envSchema>;

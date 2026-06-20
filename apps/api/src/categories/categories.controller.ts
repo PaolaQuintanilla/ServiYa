@@ -3,7 +3,9 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { ServiceCategoryTree } from '@a-la-orden/validation';
 import { CategoriesService } from './categories.service';
 import { ServiceCategoryDto } from './dto/service-category.dto';
+import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 
+@AllowAnonymous()
 @ApiTags('categories')
 @Controller('categories')
 export class CategoriesController {
