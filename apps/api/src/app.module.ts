@@ -1,16 +1,16 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { validateEnv } from './config/env';
 import { auth } from './auth/auth';
-import { RolesGuard } from './auth/guards/roles.guard';
 import { PrismaModule } from './prisma/prisma.module';
 import { AccountModule } from './account/account.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ProvidersModule } from './providers/providers.module';
+import { BookingsModule } from './bookings/bookings.module';
+import { ReviewsModule } from './reviews/reviews.module';
 
 @Module({
   imports: [
@@ -26,12 +26,10 @@ import { ProvidersModule } from './providers/providers.module';
     AccountModule,
     CategoriesModule,
     ProvidersModule,
+    BookingsModule,
+    ReviewsModule,
   ],
   controllers: [AppController],
-  providers: [
-    AppService,
-    // Runs after Better Auth's guard; only acts on @Roles()-decorated routes.
-    { provide: APP_GUARD, useClass: RolesGuard },
-  ],
+  providers: [AppService],
 })
 export class AppModule {}

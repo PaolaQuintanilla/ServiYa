@@ -95,3 +95,58 @@ describe('ProvidersService', () => {
     });
   });
 });
+
+describe('ProvidersService onboarding ownership', () => {
+  function makeOwnershipService(parts: {
+    profile?: { id: string } | null;
+    ownedService?: { id: string } | null;
+  }) {
+    const prisma = {
+      providerProfile: {
+        findUnique: jest.fn().mockResolvedValue(parts.profile ?? null),
+      },
+      providerService: {
+        findFirst: jest.fn().mockResolvedValue(parts.ownedService ?? null),
+        update: jest.fn(),
+        delete: jest.fn(),
+      },
+    } as unknown as PrismaService;
+    const repo = {} as unknown as ProvidersRepository;
+    return new ProvidersService(prisma, repo);
+  }
+
+  it('addService rejects when the caller has no profile', async () => {
+    const service = makeOwnershipService({ profile: null });
+    await expect(
+      service.addService('u1', {
+        categoryId: 'c1',
+        title: 'x',
+        description: '',
+        priceType: 'QUOTE',
+        priceAmount: null,
+        currency: 'USD',
+        isActive: true,
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('updateService rejects a service the caller does not own', async () => {
+    const service = makeOwnershipService({
+      profile: { id: 'p1' },
+      ownedService: null,
+    });
+    await expect(
+      service.updateService('u1', 'someones-service', { title: 'hax' }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('deleteService rejects a service the caller does not own', async () => {
+    const service = makeOwnershipService({
+      profile: { id: 'p1' },
+      ownedService: null,
+    });
+    await expect(
+      service.deleteService('u1', 'someones-service'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+});

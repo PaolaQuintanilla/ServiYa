@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSession } from '@/lib/auth-client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
 
 // Session user carries our additionalFields (role/onboardedAt); the client type
 // doesn't infer them, so narrow here.
@@ -67,6 +69,34 @@ export default function AccountPage() {
           />
         </CardContent>
       </Card>
+
+      {(user.role === 'PROVIDER' || user.role === 'BOTH') && (
+        <Card className="mt-4">
+          <CardHeader>
+            <CardTitle className="text-base">Provider</CardTitle>
+          </CardHeader>
+          <CardContent className="flex gap-3">
+            <Link
+              href="/provider/profile"
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              Edit profile
+            </Link>
+            <Link
+              href="/provider/services"
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              Manage services
+            </Link>
+            <Link
+              href="/provider/bookings"
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              Incoming bookings
+            </Link>
+          </CardContent>
+        </Card>
+      )}
     </main>
   );
 }

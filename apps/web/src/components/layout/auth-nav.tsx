@@ -24,6 +24,9 @@ export function AuthNav() {
 
   return (
     <>
+      <Link href="/bookings" className="transition-colors hover:text-foreground">
+        Bookings
+      </Link>
       <Link href="/account" className="transition-colors hover:text-foreground">
         Account
       </Link>

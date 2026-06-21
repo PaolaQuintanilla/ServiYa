@@ -1,0 +1,130 @@
+'use client';
+
+import { useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ProviderDetail } from '@a-la-orden/shared-types';
+import {
+  createMyService,
+  deleteMyService,
+  getCategories,
+  getMyProvider,
+} from '@/lib/api-client';
+import { queryKeys } from '@/lib/query-keys';
+import { ServiceForm } from '@/components/provider/service-form';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+
+export default function MyServicesPage() {
+  const qc = useQueryClient();
+  const router = useRouter();
+  const { data: provider, isPending, isError } = useQuery({
+    queryKey: queryKeys.myProvider,
+    queryFn: getMyProvider,
+    retry: false,
+  });
+  const { data: categories } = useQuery({
+    queryKey: queryKeys.categories,
+    queryFn: getCategories,
+  });
+
+  // Non-providers (403) shouldn't see this page.
+  useEffect(() => {
+    if (isError) router.replace('/account');
+  }, [isError, router]);
+
+  const refresh = (updated: ProviderDetail) =>
+    qc.setQueryData(queryKeys.myProvider, updated);
+
+  if (isPending || isError) {
+    return (
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-12 text-sm text-muted-foreground">
+        Loading…
+      </main>
+    );
+  }
+
+  if (!provider) {
+    return (
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-12">
+        <p className="text-sm text-muted-foreground">
+          Create your provider profile first.
+        </p>
+        <Link
+          href="/provider/profile"
+          className={buttonVariants({ className: 'mt-4' })}
+        >
+          Set up profile
+        </Link>
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-12">
+      <h1 className="text-2xl font-semibold">Your services</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        These appear on your public profile and in seeker searches.
+      </p>
+
+      <div className="mt-6 flex flex-col gap-3">
+        {provider.services.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No services yet.</p>
+        ) : (
+          provider.services.map((s) => (
+            <Card key={s.id}>
+              <CardContent className="flex items-center justify-between gap-4 p-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="font-medium">{s.title}</p>
+                    {!s.isActive && <Badge variant="outline">Hidden</Badge>}
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {s.priceType === 'QUOTE' || s.priceAmount === null
+                      ? 'Quote on request'
+                      : `${s.currency} ${s.priceAmount}${s.priceType === 'HOURLY' ? '/hr' : ''}`}
+                  </p>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <Link
+                    href={`/provider/services/${s.id}`}
+                    className={buttonVariants({
+                      variant: 'outline',
+                      size: 'sm',
+                    })}
+                  >
+                    Edit
+                  </Link>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => deleteMyService(s.id).then(refresh)}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+
+      <Card className="mt-8">
+        <CardHeader>
+          <CardTitle className="text-base">Add a service</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ServiceForm
+            categories={categories ?? []}
+            submitLabel="Add service"
+            onSubmit={async (values) => {
+              refresh(await createMyService(values));
+            }}
+          />
+        </CardContent>
+      </Card>
+    </main>
+  );
+}

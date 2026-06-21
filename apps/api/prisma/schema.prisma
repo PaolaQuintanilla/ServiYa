@@ -48,9 +48,12 @@ model User {
   role        Role      @default(SEEKER)
   onboardedAt DateTime?
 
-  sessions        Session[]
-  accounts        Account[]
-  providerProfile ProviderProfile?
+  sessions         Session[]
+  accounts         Account[]
+  providerProfile  ProviderProfile?
+  bookingsAsSeeker Booking[]        @relation("BookingsAsSeeker")
+  reviewsWritten   Review[]         @relation("ReviewsWritten")
+  reviewsReceived  Review[]         @relation("ReviewsReceived")
 }
 
 model Session {
@@ -114,6 +117,8 @@ model ProviderProfile {
 
   user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   services ProviderService[]
+  bookings Booking[]         @relation("BookingsAsProvider")
+  reviews  Review[]          @relation("ProviderReviews")
 }
 
 model ServiceCategory {
@@ -140,7 +145,72 @@ model ProviderService {
 
   provider ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
   category ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  bookings Booking[]
 
   @@index([providerId])
   @@index([categoryId])
+}
+
+enum BookingStatus {
+  REQUESTED
+  ACCEPTED
+  REJECTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+model Booking {
+  id         String        @id @default(uuid()) @db.Uuid
+  // Seeker is a User (Better Auth text id); provider is a ProviderProfile (uuid).
+  seekerId   String
+  providerId String        @db.Uuid
+  serviceId  String        @db.Uuid
+  status     BookingStatus @default(REQUESTED)
+
+  scheduledAt DateTime
+  address     String
+  lat         Float
+  lng         Float
+  note        String?
+
+  // Snapshot of the service price at request time (no money moves yet — escrow
+  // is Phase 2).
+  quotedAmount Decimal? @db.Decimal(10, 2)
+  currency     String   @default("USD")
+
+  createdAt   DateTime  @default(now())
+  acceptedAt  DateTime?
+  completedAt DateTime?
+
+  seeker   User            @relation("BookingsAsSeeker", fields: [seekerId], references: [id], onDelete: Cascade)
+  provider ProviderProfile @relation("BookingsAsProvider", fields: [providerId], references: [id], onDelete: Cascade)
+  service  ProviderService @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  reviews  Review[]
+
+  @@index([seekerId])
+  @@index([providerId])
+  @@index([status])
+}
+
+model Review {
+  id                 String   @id @default(uuid()) @db.Uuid
+  bookingId          String   @db.Uuid
+  reviewerId         String
+  revieweeId         String
+  // Set only when the reviewee is a provider — drives the avgRating recompute.
+  revieweeProviderId String?  @db.Uuid
+  rating             Int
+  comment            String   @default("")
+  createdAt          DateTime @default(now())
+
+  booking          Booking          @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  reviewer         User             @relation("ReviewsWritten", fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewee         User             @relation("ReviewsReceived", fields: [revieweeId], references: [id], onDelete: Cascade)
+  revieweeProvider ProviderProfile? @relation("ProviderReviews", fields: [revieweeProviderId], references: [id], onDelete: Cascade)
+
+  // One review per reviewer per booking (two-way: seeker + provider each once).
+  @@unique([bookingId, reviewerId])
+  @@index([revieweeProviderId])
 }

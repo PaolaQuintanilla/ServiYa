@@ -1,7 +1,14 @@
 import type {
+  Booking,
+  BookingRequestInput,
+  Review,
+  ReviewInput,
   CurrentUser,
   PaginatedProviderSummary,
   ProviderDetail,
+  ProviderProfileInput,
+  ProviderServiceInput,
+  ProviderServiceUpdate,
   RoleSelection,
   ServiceCategoryTree,
 } from '@a-la-orden/shared-types';
@@ -78,4 +85,105 @@ export function setRole(body: RoleSelection): Promise<CurrentUser> {
     credentials: 'include',
     body: JSON.stringify(body),
   });
+}
+
+// --- "My provider" onboarding (session cookie) ---
+
+/** The caller's own provider profile + services, or null if not set up. */
+export function getMyProvider(): Promise<ProviderDetail | null> {
+  return apiFetch<ProviderDetail | null>('/provider/profile', {
+    credentials: 'include',
+  });
+}
+
+export function saveMyProfile(
+  body: ProviderProfileInput,
+): Promise<ProviderDetail> {
+  return apiFetch<ProviderDetail>('/provider/profile', {
+    method: 'PUT',
+    credentials: 'include',
+    body: JSON.stringify(body),
+  });
+}
+
+export function createMyService(
+  body: ProviderServiceInput,
+): Promise<ProviderDetail> {
+  return apiFetch<ProviderDetail>('/provider/services', {
+    method: 'POST',
+    credentials: 'include',
+    body: JSON.stringify(body),
+  });
+}
+
+export function updateMyService(
+  id: string,
+  body: ProviderServiceUpdate,
+): Promise<ProviderDetail> {
+  return apiFetch<ProviderDetail>(`/provider/services/${id}`, {
+    method: 'PATCH',
+    credentials: 'include',
+    body: JSON.stringify(body),
+  });
+}
+
+export function deleteMyService(id: string): Promise<ProviderDetail> {
+  return apiFetch<ProviderDetail>(`/provider/services/${id}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+}
+
+// --- Bookings (session cookie) ---
+
+export function requestBooking(body: BookingRequestInput): Promise<Booking> {
+  return apiFetch<Booking>('/bookings', {
+    method: 'POST',
+    credentials: 'include',
+    body: JSON.stringify(body),
+  });
+}
+
+export function listMyBookings(): Promise<Booking[]> {
+  return apiFetch<Booking[]>('/bookings', { credentials: 'include' });
+}
+
+export function listIncomingBookings(): Promise<Booking[]> {
+  return apiFetch<Booking[]>('/bookings/incoming', { credentials: 'include' });
+}
+
+export function getBooking(id: string): Promise<Booking> {
+  return apiFetch<Booking>(`/bookings/${id}`, { credentials: 'include' });
+}
+
+export type BookingAction =
+  | 'accept'
+  | 'reject'
+  | 'start'
+  | 'complete'
+  | 'cancel';
+
+export function actOnBooking(id: string, action: BookingAction): Promise<Booking> {
+  return apiFetch<Booking>(`/bookings/${id}/${action}`, {
+    method: 'POST',
+    credentials: 'include',
+  });
+}
+
+// --- Reviews ---
+
+export function createReview(
+  bookingId: string,
+  body: ReviewInput,
+): Promise<Review> {
+  return apiFetch<Review>(`/bookings/${bookingId}/reviews`, {
+    method: 'POST',
+    credentials: 'include',
+    body: JSON.stringify(body),
+  });
+}
+
+/** Public — reviews about a provider. */
+export function getProviderReviews(providerId: string): Promise<Review[]> {
+  return apiFetch<Review[]>(`/providers/${providerId}/reviews`);
 }

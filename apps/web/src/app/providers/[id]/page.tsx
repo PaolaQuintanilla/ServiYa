@@ -2,11 +2,13 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Star, Briefcase, MapPin, ArrowLeft } from 'lucide-react';
 import type { ProviderDetail, ProviderService } from '@a-la-orden/shared-types';
-import { ApiError, getProvider } from '@/lib/api-client';
+import { ApiError, getProvider, getProviderReviews } from '@/lib/api-client';
+import { ReviewsList } from '@/components/provider/reviews-list';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
+import { buttonVariants } from '@/components/ui/button';
 
 function initials(name: string): string {
   return name
@@ -38,6 +40,7 @@ export default async function ProviderDetailPage({
     if (err instanceof ApiError && err.status === 404) notFound();
     throw err;
   }
+  const reviews = await getProviderReviews(id);
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
@@ -98,14 +101,25 @@ export default async function ProviderDetailPage({
                 <CardTitle className="text-base">{s.title}</CardTitle>
                 <Badge variant="outline">{priceLabel(s)}</Badge>
               </CardHeader>
-              {s.description && (
-                <CardContent className="pt-0 text-sm text-muted-foreground">
-                  {s.description}
-                </CardContent>
-              )}
+              <CardContent className="flex items-center justify-between gap-4 pt-0">
+                <p className="text-sm text-muted-foreground">{s.description}</p>
+                <Link
+                  href={`/bookings/new?providerId=${provider.id}&serviceId=${s.id}`}
+                  className={buttonVariants({ size: 'sm' })}
+                >
+                  Request
+                </Link>
+              </CardContent>
             </Card>
           ))
         )}
+      </div>
+
+      <Separator className="my-6" />
+
+      <h2 className="text-lg font-semibold">Reviews</h2>
+      <div className="mt-3">
+        <ReviewsList reviews={reviews} />
       </div>
     </main>
   );

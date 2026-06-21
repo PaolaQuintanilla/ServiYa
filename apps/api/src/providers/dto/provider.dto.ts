@@ -2,7 +2,10 @@ import { createZodDto } from 'nestjs-zod';
 import {
   paginatedProviderSummarySchema,
   providerDetailSchema,
+  providerProfileInputSchema,
   providerSearchQuerySchema,
+  providerServiceInputSchema,
+  providerServiceUpdateSchema,
   providerSummarySchema,
 } from '@a-la-orden/validation';
 
@@ -18,3 +21,17 @@ export class PaginatedProviderSummaryDto extends createZodDto(
 ) {}
 
 export class ProviderDetailDto extends createZodDto(providerDetailSchema) {}
+
+// --- "My provider" onboarding inputs ---
+
+export class ProviderProfileInputDto extends createZodDto(
+  providerProfileInputSchema,
+) {}
+
+export class ProviderServiceInputDto extends createZodDto(
+  providerServiceInputSchema,
+) {}
+
+export class ProviderServiceUpdateDto extends createZodDto(
+  providerServiceUpdateSchema,
+) {}

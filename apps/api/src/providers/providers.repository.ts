@@ -89,4 +89,22 @@ export class ProvidersRepository {
 
     return { items, total: Number(countResult[0]?.count ?? 0) };
   }
+
+  /**
+   * Populate the PostGIS geography column from lat/lng (Prisma can't write it).
+   * Takes the active client so it can run inside the caller's transaction and
+   * see its uncommitted upsert.
+   */
+  async setLocation(
+    client: Prisma.TransactionClient,
+    profileId: string,
+    lat: number,
+    lng: number,
+  ): Promise<void> {
+    await client.$executeRaw`
+      UPDATE "ProviderProfile"
+      SET "baseLocation" = ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography
+      WHERE "id" = ${profileId}::uuid
+    `;
+  }
 }

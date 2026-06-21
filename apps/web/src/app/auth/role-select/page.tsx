@@ -43,8 +43,10 @@ export default function RoleSelectPage() {
     setError(null);
     try {
       await setRole({ role });
-      // Full navigation so /account reads a fresh session (new role).
-      window.location.assign('/account');
+      // Full navigation so the next page reads a fresh session (new role).
+      // Providers head straight to profile setup; seekers to their account.
+      const next = role === 'SEEKER' ? '/account' : '/provider/profile';
+      window.location.assign(next);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.');
       setSubmitting(null);
