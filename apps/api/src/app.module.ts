@@ -11,6 +11,7 @@ import { CategoriesModule } from './categories/categories.module';
 import { ProvidersModule } from './providers/providers.module';
 import { BookingsModule } from './bookings/bookings.module';
 import { ReviewsModule } from './reviews/reviews.module';
+import { AuditModule } from './audit/audit.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { ReviewsModule } from './reviews/reviews.module';
       bodyParser: { json: { limit: '2mb' }, rawBody: true },
     }),
     PrismaModule,
+    AuditModule,
     AccountModule,
     CategoriesModule,
     ProvidersModule,

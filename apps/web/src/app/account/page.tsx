@@ -7,6 +7,7 @@ import { useSession } from '@/lib/auth-client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
+import { TwoFactor } from '@/components/account/two-factor';
 
 // Session user carries our additionalFields (role/onboardedAt); the client type
 // doesn't infer them, so narrow here.
@@ -97,6 +98,8 @@ export default function AccountPage() {
           </CardContent>
         </Card>
       )}
+
+      <TwoFactor />
     </main>
   );
 }

@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { AppModule } from './app.module';
+import { auditContextMiddleware } from './audit/audit-context';
 
 // NOTE: nestjs-zod's patchNestJsSwagger() deep-imports a @nestjs/swagger
 // internal that v11's exports map no longer exposes, so we skip it. Swagger
@@ -12,6 +13,9 @@ async function bootstrap() {
   // Better Auth needs the raw request body; @thallesp/nestjs-better-auth
   // re-adds JSON/urlencoded parsing for non-auth routes (see AuthModule.forRoot).
   const app = await NestFactory.create(AppModule, { bodyParser: false });
+
+  // Open an ALS scope per request so AuditService can read ip/user-agent.
+  app.use(auditContextMiddleware);
 
   // Domain routes live under /api; the scaffold's GET / stays at the root so
   // the run-api smoke check (Hello World!) keeps working.

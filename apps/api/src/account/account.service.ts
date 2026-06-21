@@ -2,10 +2,14 @@ import { Injectable } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import type { CurrentUser, RoleSelection } from '@a-la-orden/validation';
 import { PrismaService } from '../prisma/prisma.service';
+import { AuditService } from '../audit/audit.service';
 
 @Injectable()
 export class AccountService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   /**
    * Record the authenticated user's chosen role. This is the one user write
@@ -17,6 +21,7 @@ export class AccountService {
       where: { id: userId },
       data: { role, onboardedAt: new Date() },
     });
+    await this.audit.log(userId, 'ROLE_CHANGED', 'User', userId, { role });
     return this.toCurrentUser(user);
   }
 

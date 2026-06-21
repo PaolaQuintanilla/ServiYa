@@ -10,6 +10,7 @@ import type {
   BookingStatus,
 } from '@a-la-orden/validation';
 import { PrismaService } from '../prisma/prisma.service';
+import { AuditService } from '../audit/audit.service';
 
 const BOOKING_INCLUDE = {
   service: { select: { title: true } },
@@ -21,7 +22,10 @@ type BookingRow = Prisma.BookingGetPayload<{ include: typeof BOOKING_INCLUDE }>;
 
 @Injectable()
 export class BookingsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   /** Seeker requests a booking for a specific (active) service. */
   async create(
@@ -131,8 +135,8 @@ export class BookingsService {
   }
 
   /** Seeker cancels before completion. */
-  cancel(userId: string, id: string): Promise<BookingResponse> {
-    return this.prisma.$transaction(async (tx) => {
+  async cancel(userId: string, id: string): Promise<BookingResponse> {
+    const result = await this.prisma.$transaction(async (tx) => {
       const booking = await tx.booking.findUnique({ where: { id } });
       if (!booking || booking.seekerId !== userId) {
         throw new NotFoundException(`Booking ${id} not found`);
@@ -145,6 +149,8 @@ export class BookingsService {
       });
       return this.toDetail(updated);
     });
+    await this.audit.log(userId, 'BOOKING_CANCELLED', 'Booking', id);
+    return result;
   }
 
   // --- helpers ---
@@ -160,7 +166,7 @@ export class BookingsService {
       providerId: string,
     ) => Promise<unknown>,
   ): Promise<BookingResponse> {
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const booking = await tx.booking.findUnique({ where: { id } });
       if (
         !booking ||
@@ -177,6 +183,8 @@ export class BookingsService {
       if (extra) await extra(tx, booking.providerId);
       return this.toDetail(updated);
     });
+    await this.audit.log(userId, `BOOKING_${to}`, 'Booking', id);
+    return result;
   }
 
   private assertSource(

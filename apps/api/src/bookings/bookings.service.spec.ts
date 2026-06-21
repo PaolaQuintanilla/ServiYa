@@ -1,6 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { BookingsService } from './bookings.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { AuditService } from '../audit/audit.service';
 
 function makePrisma(mocks: {
   serviceFindFirst?: jest.Mock;
@@ -20,7 +21,8 @@ function makePrisma(mocks: {
   (prisma as unknown as { $transaction: unknown }).$transaction = (
     cb: (tx: PrismaService) => unknown,
   ) => cb(prisma);
-  return new BookingsService(prisma);
+  const audit = { log: jest.fn() } as unknown as AuditService;
+  return new BookingsService(prisma, audit);
 }
 
 const input = {

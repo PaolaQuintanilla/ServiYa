@@ -45,11 +45,13 @@ model User {
 
   // App fields. role itself defaults to SEEKER, so onboardedAt is the source of
   // truth for "has finished onboarding".
-  role        Role      @default(SEEKER)
-  onboardedAt DateTime?
+  role             Role      @default(SEEKER)
+  onboardedAt      DateTime?
+  twoFactorEnabled Boolean   @default(false)
 
   sessions         Session[]
   accounts         Account[]
+  twoFactors       TwoFactor[]
   providerProfile  ProviderProfile?
   bookingsAsSeeker Booking[]        @relation("BookingsAsSeeker")
   reviewsWritten   Review[]         @relation("ReviewsWritten")
@@ -94,6 +96,36 @@ model Verification {
   expiresAt  DateTime
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+}
+
+// Better Auth twoFactor plugin table (TOTP secret + backup codes).
+model TwoFactor {
+  id          String  @id
+  secret      String
+  backupCodes String
+  verified    Boolean @default(true)
+  userId      String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([secret])
+  @@index([userId])
+}
+
+// Audit trail for privileged actions (role changes, booking transitions).
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String
+  ip         String?
+  userAgent  String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([targetType, targetId])
 }
 
 model ProviderProfile {

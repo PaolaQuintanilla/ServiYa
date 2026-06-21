@@ -1,6 +1,7 @@
 'use client';
 
 import { createAuthClient } from 'better-auth/react';
+import { twoFactorClient } from 'better-auth/client/plugins';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api';
 
@@ -13,6 +14,12 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api';
 export const authClient = createAuthClient({
   baseURL: `${API_URL}/auth`,
   fetchOptions: { credentials: 'include' },
+  plugins: [
+    twoFactorClient({
+      // When a 2FA-enabled user signs in, send them to the challenge page.
+      onTwoFactorRedirect: () => window.location.assign('/verify-2fa'),
+    }),
+  ],
 });
 
-export const { signIn, signUp, signOut, useSession } = authClient;
+export const { signIn, signUp, signOut, useSession, twoFactor } = authClient;
