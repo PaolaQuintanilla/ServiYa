@@ -15,20 +15,20 @@ export function AuthNav() {
     return (
       <Link
         href="/sign-in"
-        className={buttonVariants({ variant: 'outline', size: 'sm' })}
+        className={buttonVariants({ variant: 'default', size: 'sm' })}
       >
-        Sign in
+        Iniciar sesión
       </Link>
     );
   }
 
   return (
-    <>
+    <nav className="flex items-center gap-4 text-sm font-semibold text-muted-foreground">
       <Link href="/bookings" className="transition-colors hover:text-foreground">
-        Bookings
+        Reservas
       </Link>
       <Link href="/account" className="transition-colors hover:text-foreground">
-        Account
+        Mi cuenta
       </Link>
       <button
         type="button"
@@ -38,8 +38,8 @@ export function AuthNav() {
         }}
         className="transition-colors hover:text-foreground"
       >
-        Sign out
+        Salir
       </button>
-    </>
+    </nav>
   );
 }

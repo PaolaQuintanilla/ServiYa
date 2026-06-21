@@ -12,6 +12,8 @@ import { ProvidersModule } from './providers/providers.module';
 import { BookingsModule } from './bookings/bookings.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { AuditModule } from './audit/audit.module';
+import { AdminModule } from './admin/admin.module';
+import { MessagingModule } from './messaging/messaging.module';
 
 @Module({
   imports: [
@@ -30,6 +32,8 @@ import { AuditModule } from './audit/audit.module';
     ProvidersModule,
     BookingsModule,
     ReviewsModule,
+    AdminModule,
+    MessagingModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -102,6 +102,29 @@ export class BookingsService {
     return this.toDetail(booking);
   }
 
+  /**
+   * Load a booking for a caller who must be a participant (seeker or the
+   * provider's owner). Throws 404 otherwise (don't reveal it exists). Exposed
+   * so the messaging module can authorize without querying bookings directly.
+   */
+  async getForParticipant(
+    userId: string,
+    bookingId: string,
+  ): Promise<{ booking: Prisma.BookingGetPayload<object>; isSeeker: boolean }> {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: bookingId },
+    });
+    const isSeeker = booking?.seekerId === userId;
+    if (
+      !booking ||
+      (!isSeeker &&
+        !(await this.isProviderOwner(this.prisma, userId, booking.providerId)))
+    ) {
+      throw new NotFoundException(`Booking ${bookingId} not found`);
+    }
+    return { booking, isSeeker };
+  }
+
   // --- provider transitions ---
 
   accept(userId: string, id: string): Promise<BookingResponse> {

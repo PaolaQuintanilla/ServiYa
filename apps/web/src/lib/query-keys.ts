@@ -18,4 +18,7 @@ export const queryKeys = {
   reviews: {
     forProvider: (id: string) => ['reviews', 'provider', id] as const,
   },
+  messages: {
+    thread: (bookingId: string) => ['messages', bookingId] as const,
+  },
 };

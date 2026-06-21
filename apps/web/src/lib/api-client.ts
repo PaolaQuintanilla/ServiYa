@@ -1,6 +1,7 @@
 import type {
   Booking,
   BookingRequestInput,
+  Message,
   Review,
   ReviewInput,
   CurrentUser,
@@ -167,6 +168,22 @@ export function actOnBooking(id: string, action: BookingAction): Promise<Booking
   return apiFetch<Booking>(`/bookings/${id}/${action}`, {
     method: 'POST',
     credentials: 'include',
+  });
+}
+
+// --- Messages (booking thread) ---
+
+export function listMessages(bookingId: string): Promise<Message[]> {
+  return apiFetch<Message[]>(`/bookings/${bookingId}/messages`, {
+    credentials: 'include',
+  });
+}
+
+export function sendMessage(bookingId: string, body: string): Promise<Message> {
+  return apiFetch<Message>(`/bookings/${bookingId}/messages`, {
+    method: 'POST',
+    credentials: 'include',
+    body: JSON.stringify({ body }),
   });
 }
 
