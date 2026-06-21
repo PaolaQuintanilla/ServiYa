@@ -15,7 +15,11 @@ export const auth = betterAuth({
   basePath: '/api/auth',
   baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:4000',
   secret: process.env.BETTER_AUTH_SECRET,
-  trustedOrigins: [process.env.WEB_ORIGIN ?? 'http://localhost:3000'],
+  trustedOrigins: (
+    process.env.CORS_ORIGINS ?? 'http://localhost:3000,http://localhost:3001'
+  )
+    .split(',')
+    .map((s) => s.trim()),
   database: prismaAdapter(prisma, { provider: 'postgresql' }),
   // Sessions, verification, and rate-limit counters live in Redis.
   secondaryStorage: {

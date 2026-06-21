@@ -22,7 +22,11 @@ async function bootstrap() {
   app.setGlobalPrefix('api', { exclude: ['/'] });
   app.useGlobalPipes(new ZodValidationPipe());
   app.enableCors({
-    origin: process.env.WEB_ORIGIN ?? 'http://localhost:3000',
+    origin: (
+      process.env.CORS_ORIGINS ?? 'http://localhost:3000,http://localhost:3001'
+    )
+      .split(',')
+      .map((s) => s.trim()),
     credentials: true,
   });
 

@@ -11,6 +11,7 @@ import {
 import { useSession } from '@/lib/auth-client';
 import { queryKeys } from '@/lib/query-keys';
 import { BookingStatusBadge } from '@/components/booking/booking-status-badge';
+import { MessageThread } from '@/components/booking/message-thread';
 import { ReviewForm } from '@/components/booking/review-form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -118,6 +119,16 @@ export default function BookingDetailPage() {
           </Button>
         )}
       </div>
+
+      {session?.user && (
+        <div className="mt-6">
+          <MessageThread
+            bookingId={booking.id}
+            status={booking.status}
+            currentUserId={session.user.id}
+          />
+        </div>
+      )}
 
       {booking.status === 'COMPLETED' && (
         <>

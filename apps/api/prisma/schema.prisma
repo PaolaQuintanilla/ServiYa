@@ -56,6 +56,7 @@ model User {
   bookingsAsSeeker Booking[]        @relation("BookingsAsSeeker")
   reviewsWritten   Review[]         @relation("ReviewsWritten")
   reviewsReceived  Review[]         @relation("ReviewsReceived")
+  messagesSent     Message[]        @relation("MessagesSent")
 }
 
 model Session {
@@ -220,10 +221,27 @@ model Booking {
   provider ProviderProfile @relation("BookingsAsProvider", fields: [providerId], references: [id], onDelete: Cascade)
   service  ProviderService @relation(fields: [serviceId], references: [id], onDelete: Restrict)
   reviews  Review[]
+  messages Message[]
 
   @@index([seekerId])
   @@index([providerId])
   @@index([status])
+}
+
+model Message {
+  id        String   @id @default(uuid()) @db.Uuid
+  bookingId String   @db.Uuid
+  // Sender is a User (Better Auth text id) — either booking participant.
+  senderId  String
+  body      String
+  // True when contact info was stripped (pre-confirmation). Kept for moderation.
+  redacted  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  sender  User    @relation("MessagesSent", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId, createdAt])
 }
 
 model Review {

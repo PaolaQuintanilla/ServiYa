@@ -1,28 +1,42 @@
 import Link from 'next/link';
-import { MapPin } from 'lucide-react';
+import { LocationPill } from './location-pill';
 import { AuthNav } from './auth-nav';
 
-/** Server-component top nav (Clerk auth UI renders as a client island). */
+/** Server-component top nav (auth + location render as client islands). */
 export function SiteHeader() {
   return (
-    <header className="border-b border-border/60 bg-background/80 backdrop-blur">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <MapPin className="size-5 text-primary" />
-          <span>A la orden</span>
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-4 px-4">
+        <Link href="/" className="flex items-center gap-2.5">
+          <span className="grid size-8 place-items-center rounded-xl bg-grad-violet text-base text-white shadow-soft">
+            ◈
+          </span>
+          <span className="font-display text-xl font-extrabold tracking-tight">
+            Casero
+          </span>
         </Link>
-        <nav className="flex items-center gap-4 text-sm text-muted-foreground">
-          <Link href="/" className="transition-colors hover:text-foreground">
-            Discover
+
+        <nav className="ml-2 hidden items-center gap-1 text-sm md:flex">
+          <Link
+            href="/"
+            className="rounded-full px-3.5 py-2 font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            Buscar pros
           </Link>
           <Link
             href="/providers"
-            className="transition-colors hover:text-foreground"
+            className="rounded-full px-3.5 py-2 font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
           >
-            Browse providers
+            Explorar caseros
           </Link>
-          <AuthNav />
         </nav>
+
+        <div className="ml-auto flex items-center gap-3">
+          <div className="hidden sm:block">
+            <LocationPill />
+          </div>
+          <AuthNav />
+        </div>
       </div>
     </header>
   );
