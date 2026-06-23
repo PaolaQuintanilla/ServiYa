@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { signUpSchema, type SignUpInput } from '@a-la-orden/validation';
 import { signUp } from '@/lib/auth-client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 export default function SignUpPage() {
+  const t = useTranslations('auth');
   const {
     register,
     handleSubmit,
@@ -27,7 +29,7 @@ export default function SignUpPage() {
       password: values.password,
     });
     if (error) {
-      setFormError(error.message ?? 'Could not create your account.');
+      setFormError(error.message ?? t('createError'));
       return;
     }
     // New users pick a role next.
@@ -38,7 +40,7 @@ export default function SignUpPage() {
     <main className="flex flex-1 items-center justify-center px-4 py-12">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Create your account</CardTitle>
+          <CardTitle>{t('signUpTitle')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form
@@ -46,13 +48,13 @@ export default function SignUpPage() {
             className="flex flex-col gap-4"
             noValidate
           >
-            <Field label="Name" error={errors.name?.message}>
+            <Field label={t('name')} error={errors.name?.message}>
               <Input type="text" autoComplete="name" {...register('name')} />
             </Field>
-            <Field label="Email" error={errors.email?.message}>
+            <Field label={t('email')} error={errors.email?.message}>
               <Input type="email" autoComplete="email" {...register('email')} />
             </Field>
-            <Field label="Password" error={errors.password?.message}>
+            <Field label={t('password')} error={errors.password?.message}>
               <Input
                 type="password"
                 autoComplete="new-password"
@@ -61,13 +63,13 @@ export default function SignUpPage() {
             </Field>
             {formError && <p className="text-sm text-destructive">{formError}</p>}
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Creating…' : 'Sign up'}
+              {isSubmitting ? t('creating') : t('signUpButton')}
             </Button>
           </form>
           <p className="mt-4 text-center text-sm text-muted-foreground">
-            Already have an account?{' '}
+            {t('haveAccount')}{' '}
             <Link href="/sign-in" className="text-primary hover:underline">
-              Sign in
+              {t('signInButton')}
             </Link>
           </p>
         </CardContent>

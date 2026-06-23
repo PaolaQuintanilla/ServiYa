@@ -1,9 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { ScrollText } from 'lucide-react';
 import { listAuditLogs } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
-import { PageShell, QueryState } from '@/components/page-shell';
+import { PageShell, QueryState, TableShell } from '@/components/page-shell';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -16,6 +18,7 @@ import {
 import { formatDateTime } from '@/lib/format';
 
 export default function AuditPage() {
+  const t = useTranslations('admin');
   const { data, isPending, isError, error } = useQuery({
     queryKey: queryKeys.auditLogs,
     queryFn: listAuditLogs,
@@ -23,27 +26,24 @@ export default function AuditPage() {
   const logs = data ?? [];
 
   return (
-    <PageShell
-      title="Audit log"
-      description="The latest 100 privileged actions, newest first."
-    >
+    <PageShell title={t('auditTitle')} description={t('auditDescription')} icon={ScrollText}>
       <QueryState
         isPending={isPending}
         isError={isError}
         error={error}
         isEmpty={logs.length === 0}
-        emptyLabel="No audit entries yet."
+        emptyLabel={t('noAudit')}
       />
       {logs.length > 0 && (
-        <div className="rounded-lg border">
+        <TableShell>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Time</TableHead>
-                <TableHead>Action</TableHead>
-                <TableHead>Actor</TableHead>
-                <TableHead>Target</TableHead>
-                <TableHead>IP</TableHead>
+                <TableHead>{t('colTime')}</TableHead>
+                <TableHead>{t('colAction')}</TableHead>
+                <TableHead>{t('colActor')}</TableHead>
+                <TableHead>{t('colTarget')}</TableHead>
+                <TableHead>{t('colIp')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -64,7 +64,7 @@ export default function AuditPage() {
               ))}
             </TableBody>
           </Table>
-        </div>
+        </TableShell>
       )}
     </PageShell>
   );

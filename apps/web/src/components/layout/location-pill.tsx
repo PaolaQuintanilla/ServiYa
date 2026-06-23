@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { MapPin } from 'lucide-react';
 import {
   Select,
@@ -27,11 +28,12 @@ export type City = (typeof CITIES)[number];
 
 export function LocationPill({ defaultCity = 'La Paz' }: { defaultCity?: City }) {
   const [city, setCity] = useState<City>(defaultCity);
+  const t = useTranslations('nav');
 
   return (
     <Select value={city} onValueChange={(v) => setCity(v as City)}>
       <SelectTrigger
-        aria-label="Cambiar ciudad"
+        aria-label={t('changeCity')}
         className="h-9 rounded-full border-border bg-card pl-3 font-semibold shadow-soft"
       >
         <MapPin className="size-4 text-mint" />

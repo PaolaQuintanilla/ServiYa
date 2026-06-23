@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { signInSchema, type SignInInput } from '@a-la-orden/validation';
 import { signIn } from '@/lib/auth-client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 export default function SignInPage() {
+  const t = useTranslations('admin');
   const {
     register,
     handleSubmit,
@@ -25,7 +27,7 @@ export default function SignInPage() {
       password: values.password,
     });
     if (error) {
-      setFormError(error.message ?? 'Invalid email or password.');
+      setFormError(error.message ?? t('invalidCredentials'));
       return;
     }
     window.location.assign('/');
@@ -33,9 +35,12 @@ export default function SignInPage() {
 
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>Admin sign in</CardTitle>
+      <Card className="w-full max-w-sm shadow-soft-lg">
+        <CardHeader className="items-center text-center">
+          <span className="mb-2 grid size-12 place-items-center rounded-2xl bg-grad-violet text-xl text-white shadow-soft">
+            ◈
+          </span>
+          <CardTitle className="text-xl">{t('signInTitle')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form
@@ -43,10 +48,10 @@ export default function SignInPage() {
             className="flex flex-col gap-4"
             noValidate
           >
-            <Field label="Email" error={errors.email?.message}>
+            <Field label={t('fieldEmail')} error={errors.email?.message}>
               <Input type="email" autoComplete="email" {...register('email')} />
             </Field>
-            <Field label="Password" error={errors.password?.message}>
+            <Field label={t('fieldPassword')} error={errors.password?.message}>
               <Input
                 type="password"
                 autoComplete="current-password"
@@ -55,7 +60,7 @@ export default function SignInPage() {
             </Field>
             {formError && <p className="text-sm text-destructive">{formError}</p>}
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Signing in…' : 'Sign in'}
+              {isSubmitting ? t('signingIn') : t('signInButton')}
             </Button>
           </form>
         </CardContent>

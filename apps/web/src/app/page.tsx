@@ -11,6 +11,7 @@ import {
   BadgeCheck,
   type LucideIcon,
 } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 import type { ServiceCategoryTree } from '@a-la-orden/shared-types';
 import { getCategories } from '@/lib/api-client';
 import { HeroSearch } from '@/components/home/hero-search';
@@ -42,22 +43,23 @@ function gradientFor(slug: string, index: number): string {
   return CATEGORY_GRADIENTS[index % CATEGORY_GRADIENTS.length];
 }
 
-const TRUST_STATS = [
-  { value: '4.9★', label: 'Calificación promedio' },
-  { value: '~25 min', label: 'Tiempo de respuesta' },
-  { value: '100%', label: 'Identidad verificada' },
-  { value: 'Bs. 0', label: 'Comisión por reservar' },
-];
-
-const POPULAR = [
-  'Limpieza post-mudanza',
-  'Reparar fuga de baño',
-  'Limpieza de oficinas',
-  'Cambiar grifería',
-];
-
 export default async function HomePage() {
   const categories = await getCategories();
+  const t = await getTranslations('home');
+
+  const trustStats = [
+    { value: t('statRatingValue'), label: t('statRatingLabel') },
+    { value: t('statResponseValue'), label: t('statResponseLabel') },
+    { value: t('statVerifiedValue'), label: t('statVerifiedLabel') },
+    { value: t('statFeeValue'), label: t('statFeeLabel') },
+  ];
+
+  const popular = [
+    t('popular1'),
+    t('popular2'),
+    t('popular3'),
+    t('popular4'),
+  ];
 
   return (
     <main className="flex flex-1 flex-col">
@@ -65,17 +67,17 @@ export default async function HomePage() {
       <section className="mx-auto w-full max-w-6xl px-4 pt-14 pb-8 sm:pt-20">
         <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3.5 py-1.5 text-sm font-bold text-secondary-foreground">
           <BadgeCheck className="size-4" />
-          +480 caseros verificados cerca de ti
+          {t('verifiedBadge')}
         </span>
 
         <h1 className="mt-5 max-w-[14ch] text-balance text-4xl font-extrabold leading-[1.03] sm:text-6xl">
-          Tu casero de confianza para{' '}
-          <span className="text-gradient">limpieza y plomería.</span>
+          {t.rich('heading', {
+            hl: (chunks) => <span className="text-gradient">{chunks}</span>,
+          })}
         </h1>
 
         <p className="mt-4 max-w-[46ch] text-lg text-muted-foreground">
-          Encuentra profesionales verificados, mira sus reseñas reales y reserva
-          en minutos. Sin sorpresas en el precio.
+          {t('subhead')}
         </p>
 
         <div className="mt-8">
@@ -84,9 +86,9 @@ export default async function HomePage() {
 
         <div className="mt-5 flex flex-wrap items-center gap-2.5">
           <span className="text-sm font-semibold text-muted-foreground">
-            Populares:
+            {t('popularLabel')}
           </span>
-          {POPULAR.map((term) => (
+          {popular.map((term) => (
             <Link
               key={term}
               href="/providers"
@@ -98,7 +100,7 @@ export default async function HomePage() {
         </div>
 
         <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-5">
-          {TRUST_STATS.map((stat) => (
+          {trustStats.map((stat) => (
             <div key={stat.label} className="flex flex-col">
               <dt className="font-display text-2xl font-bold">{stat.value}</dt>
               <dd className="text-sm font-semibold text-muted-foreground">
@@ -113,16 +115,16 @@ export default async function HomePage() {
       <section className="mx-auto w-full max-w-6xl px-4 py-12">
         <div className="mb-5 flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold">Explora por categoría</h2>
+            <h2 className="text-2xl font-bold">{t('categoriesTitle')}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Profesionales dedicados a cada especialidad.
+              {t('categoriesSubtitle')}
             </p>
           </div>
           <Link
             href="/providers"
             className="whitespace-nowrap text-sm font-bold text-primary hover:underline"
           >
-            Ver todos →
+            {t('seeAll')}
           </Link>
         </div>
 

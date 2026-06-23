@@ -1,9 +1,11 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { Briefcase, Star } from 'lucide-react';
 import { listProviders, setProviderAvailability } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
-import { PageShell, QueryState } from '@/components/page-shell';
+import { PageShell, QueryState, TableShell } from '@/components/page-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,6 +19,7 @@ import {
 import { formatDate } from '@/lib/format';
 
 export default function ProvidersPage() {
+  const t = useTranslations('admin');
   const queryClient = useQueryClient();
   const { data, isPending, isError, error } = useQuery({
     queryKey: queryKeys.providers,
@@ -34,29 +37,26 @@ export default function ProvidersPage() {
   const providers = data ?? [];
 
   return (
-    <PageShell
-      title="Providers"
-      description="Provider profiles. Toggle availability to take a provider off the marketplace."
-    >
+    <PageShell title={t('providersTitle')} description={t('providersDescription')} icon={Briefcase}>
       <QueryState
         isPending={isPending}
         isError={isError}
         error={error}
         isEmpty={providers.length === 0}
-        emptyLabel="No providers yet."
+        emptyLabel={t('noProviders')}
       />
       {providers.length > 0 && (
-        <div className="rounded-lg border">
+        <TableShell>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Provider</TableHead>
-                <TableHead>Owner</TableHead>
-                <TableHead className="text-right">Rating</TableHead>
-                <TableHead className="text-right">Jobs</TableHead>
-                <TableHead>Available</TableHead>
-                <TableHead>Joined</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead>{t('colProvider')}</TableHead>
+                <TableHead>{t('colOwner')}</TableHead>
+                <TableHead className="text-right">{t('colRating')}</TableHead>
+                <TableHead className="text-right">{t('colJobs')}</TableHead>
+                <TableHead>{t('colAvailable')}</TableHead>
+                <TableHead>{t('colJoined')}</TableHead>
+                <TableHead className="text-right">{t('colAction')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -70,14 +70,19 @@ export default function ProvidersPage() {
                     </TableCell>
                     <TableCell>{p.ownerEmail}</TableCell>
                     <TableCell className="text-right">
-                      {p.avgRating.toFixed(2)}
+                      <span className="inline-flex items-center gap-1 font-medium">
+                        <Star className="size-3.5 fill-amber text-amber" aria-hidden />
+                        {p.avgRating.toFixed(2)}
+                      </span>
                     </TableCell>
                     <TableCell className="text-right">{p.totalJobs}</TableCell>
                     <TableCell>
                       {p.isAvailable ? (
-                        <Badge variant="default">Available</Badge>
+                        <Badge className="border-transparent bg-success-wash text-success">
+                          {t('available')}
+                        </Badge>
                       ) : (
-                        <Badge variant="destructive">Hidden</Badge>
+                        <Badge variant="destructive">{t('hidden')}</Badge>
                       )}
                     </TableCell>
                     <TableCell>{formatDate(p.createdAt)}</TableCell>
@@ -94,10 +99,10 @@ export default function ProvidersPage() {
                         }
                       >
                         {pending
-                          ? 'Saving…'
+                          ? t('saving')
                           : p.isAvailable
-                            ? 'Hide'
-                            : 'Make available'}
+                            ? t('hide')
+                            : t('makeAvailable')}
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -105,13 +110,13 @@ export default function ProvidersPage() {
               })}
             </TableBody>
           </Table>
-        </div>
+        </TableShell>
       )}
       {toggle.isError && (
         <p className="mt-3 text-sm text-destructive">
           {toggle.error instanceof Error
             ? toggle.error.message
-            : 'Failed to update availability.'}
+            : t('availabilityError')}
         </p>
       )}
     </PageShell>

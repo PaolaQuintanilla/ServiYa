@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { Search } from 'lucide-react';
 import type { ServiceCategoryTree } from '@a-la-orden/shared-types';
 import {
@@ -19,6 +20,7 @@ import { CITIES } from '@/components/layout/location-pill';
  */
 export function HeroSearch({ categories }: { categories: ServiceCategoryTree[] }) {
   const router = useRouter();
+  const t = useTranslations('home');
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? '');
   const [city, setCity] = useState<string>('La Paz');
 
@@ -36,10 +38,10 @@ export function HeroSearch({ categories }: { categories: ServiceCategoryTree[] }
       }}
       className="flex max-w-2xl flex-col gap-2 rounded-2xl border border-border bg-card p-2 shadow-soft sm:flex-row sm:items-stretch"
     >
-      <Field label="Servicio">
+      <Field label={t('searchService')}>
         <Select value={categoryId} onValueChange={(v) => setCategoryId(v ?? '')}>
           <SelectTrigger className="h-auto w-full border-0 p-0 font-semibold shadow-none focus-visible:ring-0">
-            <SelectValue placeholder="¿Qué necesitas?" />
+            <SelectValue placeholder={t('searchServicePlaceholder')} />
           </SelectTrigger>
           <SelectContent>
             {categories.map((c) => (
@@ -53,7 +55,7 @@ export function HeroSearch({ categories }: { categories: ServiceCategoryTree[] }
 
       <div className="hidden w-px self-stretch bg-border sm:block" />
 
-      <Field label="¿Dónde?">
+      <Field label={t('searchWhere')}>
         <Select value={city} onValueChange={(v) => setCity(v ?? 'La Paz')}>
           <SelectTrigger className="h-auto w-full border-0 p-0 font-semibold shadow-none focus-visible:ring-0">
             <SelectValue />
@@ -73,7 +75,7 @@ export function HeroSearch({ categories }: { categories: ServiceCategoryTree[] }
         className="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground transition-colors hover:bg-primary/90"
       >
         <Search className="size-4" />
-        Buscar
+        {t('searchButton')}
       </button>
     </form>
   );

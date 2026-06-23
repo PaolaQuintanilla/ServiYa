@@ -1,9 +1,13 @@
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { LocationPill } from './location-pill';
 import { AuthNav } from './auth-nav';
+import { LanguageSwitcher } from './language-switcher';
+import { MobileMenu } from './mobile-menu';
 
 /** Server-component top nav (auth + location render as client islands). */
 export function SiteHeader() {
+  const t = useTranslations('nav');
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-4 px-4">
@@ -21,21 +25,23 @@ export function SiteHeader() {
             href="/"
             className="rounded-full px-3.5 py-2 font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
           >
-            Buscar pros
+            {t('searchPros')}
           </Link>
           <Link
             href="/providers"
             className="rounded-full px-3.5 py-2 font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
           >
-            Explorar caseros
+            {t('browse')}
           </Link>
         </nav>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <div className="hidden sm:block">
             <LocationPill />
           </div>
+          <LanguageSwitcher />
           <AuthNav />
+          <MobileMenu />
         </div>
       </div>
     </header>

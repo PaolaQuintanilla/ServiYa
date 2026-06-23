@@ -2,6 +2,8 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { ShieldX } from 'lucide-react';
 import { useSession } from '@/lib/auth-client';
 
 /**
@@ -13,6 +15,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isSignIn = pathname === '/sign-in';
   const { data: session, isPending } = useSession();
+  const t = useTranslations('admin');
   const role = (session?.user as { role?: string } | undefined)?.role;
 
   useEffect(() => {
@@ -27,21 +30,24 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   }
 
   if (isPending) {
-    return <CenterMessage>Loading…</CenterMessage>;
+    return <CenterMessage>{t('gateLoading')}</CenterMessage>;
   }
 
   if (!session) {
-    return <CenterMessage>Redirecting to sign in…</CenterMessage>;
+    return <CenterMessage>{t('gateRedirecting')}</CenterMessage>;
   }
 
   if (role !== 'ADMIN') {
     return (
       <CenterMessage>
-        <span className="text-lg font-semibold text-destructive">
-          Access denied
+        <span className="grid size-14 place-items-center rounded-2xl bg-danger-wash text-destructive">
+          <ShieldX className="size-7" aria-hidden />
+        </span>
+        <span className="text-lg font-bold text-destructive">
+          {t('accessDenied')}
         </span>
         <span className="text-sm text-muted-foreground">
-          This panel is restricted to administrators.
+          {t('accessDeniedHint')}
         </span>
       </CenterMessage>
     );

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { type Resolver, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { LocateFixed } from 'lucide-react';
 import {
   bookingRequestInputSchema,
@@ -19,6 +20,8 @@ import { Label } from '@/components/ui/label';
 
 export default function NewBookingPage() {
   const router = useRouter();
+  const t = useTranslations('newBooking');
+  const tp = useTranslations('provider');
   const params = useSearchParams();
   const providerId = params.get('providerId') ?? '';
   const serviceId = params.get('serviceId') ?? '';
@@ -63,22 +66,22 @@ export default function NewBookingPage() {
       const booking = await requestBooking(values);
       router.push(`/bookings/${booking.id}`);
     } catch (e) {
-      setFormError(e instanceof Error ? e.message : 'Could not request booking.');
+      setFormError(e instanceof Error ? e.message : t('error'));
     }
   };
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-12">
-      <h1 className="text-2xl font-semibold">Request a booking</h1>
+    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:py-12">
+      <h1 className="text-2xl font-bold">{t('title')}</h1>
       {service && provider && (
         <p className="mt-1 text-sm text-muted-foreground">
           {service.title} — {provider.displayName}
         </p>
       )}
 
-      <Card className="mt-6">
+      <Card className="mt-6 shadow-soft">
         <CardHeader>
-          <CardTitle className="text-base">Details</CardTitle>
+          <CardTitle className="text-base">{t('details')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form
@@ -86,17 +89,17 @@ export default function NewBookingPage() {
             className="flex flex-col gap-4"
             noValidate
           >
-            <Field label="When" error={errors.scheduledAt?.message}>
+            <Field label={t('when')} error={errors.scheduledAt?.message}>
               <Input type="datetime-local" {...register('scheduledAt')} />
             </Field>
-            <Field label="Address" error={errors.address?.message}>
+            <Field label={t('address')} error={errors.address?.message}>
               <Input {...register('address')} />
             </Field>
-            <div className="flex items-end gap-3">
-              <Field label="Latitude" error={errors.lat?.message}>
+            <div className="flex flex-wrap items-end gap-3">
+              <Field label={tp('latitude')} error={errors.lat?.message}>
                 <Input type="number" step="any" {...register('lat')} />
               </Field>
-              <Field label="Longitude" error={errors.lng?.message}>
+              <Field label={tp('longitude')} error={errors.lng?.message}>
                 <Input type="number" step="any" {...register('lng')} />
               </Field>
               <Button
@@ -106,20 +109,20 @@ export default function NewBookingPage() {
                 className="gap-2"
               >
                 <LocateFixed className="size-4" />
-                Use my location
+                {tp('useMyLocation')}
               </Button>
             </div>
-            <Field label="Note (optional)" error={errors.note?.message}>
+            <Field label={t('noteOptional')} error={errors.note?.message}>
               <textarea
                 rows={3}
-                className="flex min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-h-16 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 {...register('note')}
               />
             </Field>
 
             {formError && <p className="text-sm text-destructive">{formError}</p>}
             <Button type="submit" disabled={isSubmitting} className="self-start">
-              {isSubmitting ? 'Requesting…' : 'Request booking'}
+              {isSubmitting ? t('requesting') : t('submit')}
             </Button>
           </form>
         </CardContent>

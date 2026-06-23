@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { signOut, useSession } from '@/lib/auth-client';
 import { buttonVariants } from '@/components/ui/button';
 
 /** Auth-aware corner of the header (client island). */
 export function AuthNav() {
   const { data, isPending } = useSession();
+  const t = useTranslations();
 
   // Avoid a sign-in/account flash before the session resolves.
   if (isPending) return <span className="size-7" />;
@@ -17,7 +19,7 @@ export function AuthNav() {
         href="/sign-in"
         className={buttonVariants({ variant: 'default', size: 'sm' })}
       >
-        Iniciar sesión
+        {t('common.signIn')}
       </Link>
     );
   }
@@ -25,10 +27,10 @@ export function AuthNav() {
   return (
     <nav className="flex items-center gap-4 text-sm font-semibold text-muted-foreground">
       <Link href="/bookings" className="transition-colors hover:text-foreground">
-        Reservas
+        {t('nav.bookings')}
       </Link>
       <Link href="/account" className="transition-colors hover:text-foreground">
-        Mi cuenta
+        {t('nav.account')}
       </Link>
       <button
         type="button"
@@ -38,7 +40,7 @@ export function AuthNav() {
         }}
         className="transition-colors hover:text-foreground"
       >
-        Salir
+        {t('common.signOut')}
       </button>
     </nav>
   );

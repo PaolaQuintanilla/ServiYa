@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Controller, type Resolver, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import {
   providerServiceInputSchema,
   type ProviderServiceInput,
@@ -34,6 +35,8 @@ export function ServiceForm({
   submitLabel,
   onSubmit,
 }: ServiceFormProps) {
+  const t = useTranslations('provider');
+  const tc = useTranslations('common');
   const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
@@ -72,20 +75,20 @@ export function ServiceForm({
         priceAmount: values.priceType === 'QUOTE' ? null : values.priceAmount,
       });
     } catch (e) {
-      setFormError(e instanceof Error ? e.message : 'Could not save.');
+      setFormError(e instanceof Error ? e.message : t('saveError'));
     }
   };
 
   return (
     <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-4" noValidate>
-      <Field label="Category" error={errors.categoryId?.message}>
+      <Field label={t('category')} error={errors.categoryId?.message}>
         <Controller
           name="categoryId"
           control={control}
           render={({ field }) => (
             <Select value={field.value} onValueChange={field.onChange}>
               <SelectTrigger>
-                <SelectValue placeholder="Choose a category" />
+                <SelectValue placeholder={t('chooseCategory')} />
               </SelectTrigger>
               <SelectContent>
                 {options.map((o) => (
@@ -99,20 +102,20 @@ export function ServiceForm({
         />
       </Field>
 
-      <Field label="Title" error={errors.title?.message}>
+      <Field label={t('fieldTitle')} error={errors.title?.message}>
         <Input {...register('title')} />
       </Field>
 
-      <Field label="Description" error={errors.description?.message}>
+      <Field label={t('fieldDescription')} error={errors.description?.message}>
         <textarea
           rows={3}
-          className="flex min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-16 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           {...register('description')}
         />
       </Field>
 
-      <div className="flex items-end gap-4">
-        <Field label="Pricing" error={errors.priceType?.message}>
+      <div className="flex flex-wrap items-end gap-4">
+        <Field label={t('pricing')} error={errors.priceType?.message}>
           <Controller
             name="priceType"
             control={control}
@@ -124,7 +127,7 @@ export function ServiceForm({
                 <SelectContent>
                   {PRICE_TYPES.map((p) => (
                     <SelectItem key={p} value={p}>
-                      {p}
+                      {t(`price${p}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -133,7 +136,7 @@ export function ServiceForm({
           />
         </Field>
         {priceType !== 'QUOTE' && (
-          <Field label="Price" error={errors.priceAmount?.message}>
+          <Field label={t('priceLabel')} error={errors.priceAmount?.message}>
             <Input
               type="number"
               step="any"
@@ -149,12 +152,12 @@ export function ServiceForm({
 
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" {...register('isActive')} />
-        Active (visible to seekers)
+        {t('activeVisible')}
       </label>
 
       {formError && <p className="text-sm text-destructive">{formError}</p>}
       <Button type="submit" disabled={isSubmitting} className="self-start">
-        {isSubmitting ? 'Saving…' : submitLabel}
+        {isSubmitting ? tc('saving') : submitLabel}
       </Button>
     </form>
   );

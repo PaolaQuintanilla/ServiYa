@@ -1,3 +1,6 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import type { BookingStatus } from '@a-la-orden/shared-types';
 import { Badge } from '@/components/ui/badge';
 
@@ -14,5 +17,6 @@ const VARIANT: Record<BookingStatus, Variant> = {
 };
 
 export function BookingStatusBadge({ status }: { status: BookingStatus }) {
-  return <Badge variant={VARIANT[status]}>{status.replace('_', ' ')}</Badge>;
+  const t = useTranslations('status');
+  return <Badge variant={VARIANT[status]}>{t(status)}</Badge>;
 }

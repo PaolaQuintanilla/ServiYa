@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { signInSchema, type SignInInput } from '@a-la-orden/validation';
 import { signIn } from '@/lib/auth-client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 export default function SignInPage() {
+  const t = useTranslations('auth');
   const {
     register,
     handleSubmit,
@@ -26,7 +28,7 @@ export default function SignInPage() {
       password: values.password,
     });
     if (error) {
-      setFormError(error.message ?? 'Invalid email or password.');
+      setFormError(error.message ?? t('invalidCredentials'));
       return;
     }
     window.location.assign('/account');
@@ -36,7 +38,7 @@ export default function SignInPage() {
     <main className="flex flex-1 items-center justify-center px-4 py-12">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Sign in</CardTitle>
+          <CardTitle>{t('signInTitle')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form
@@ -44,10 +46,10 @@ export default function SignInPage() {
             className="flex flex-col gap-4"
             noValidate
           >
-            <Field label="Email" error={errors.email?.message}>
+            <Field label={t('email')} error={errors.email?.message}>
               <Input type="email" autoComplete="email" {...register('email')} />
             </Field>
-            <Field label="Password" error={errors.password?.message}>
+            <Field label={t('password')} error={errors.password?.message}>
               <Input
                 type="password"
                 autoComplete="current-password"
@@ -56,13 +58,13 @@ export default function SignInPage() {
             </Field>
             {formError && <p className="text-sm text-destructive">{formError}</p>}
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Signing in…' : 'Sign in'}
+              {isSubmitting ? t('signingIn') : t('signInButton')}
             </Button>
           </form>
           <p className="mt-4 text-center text-sm text-muted-foreground">
-            New here?{' '}
+            {t('newHere')}{' '}
             <Link href="/sign-up" className="text-primary hover:underline">
-              Create an account
+              {t('createAccount')}
             </Link>
           </p>
         </CardContent>
