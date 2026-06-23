@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import {
   actOnBooking,
   getBooking,
@@ -21,6 +22,7 @@ export default function BookingDetailPage() {
   const params = useParams<{ id: string }>();
   const { data: session } = useSession();
   const qc = useQueryClient();
+  const t = useTranslations('bookings');
   const [busy, setBusy] = useState(false);
 
   const {
@@ -36,7 +38,7 @@ export default function BookingDetailPage() {
   if (isPending) {
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-12 text-sm text-muted-foreground">
-        Loading…
+        {t('loading')}
       </main>
     );
   }
@@ -44,7 +46,7 @@ export default function BookingDetailPage() {
   if (isError || !booking) {
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-12">
-        <p className="text-sm text-muted-foreground">Booking not found.</p>
+        <p className="text-sm text-muted-foreground">{t('notFound')}</p>
       </main>
     );
   }
@@ -65,57 +67,57 @@ export default function BookingDetailPage() {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-12">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">{booking.serviceTitle}</h1>
+        <h1 className="text-2xl font-bold">{booking.serviceTitle}</h1>
         <BookingStatusBadge status={booking.status} />
       </div>
 
-      <Card className="mt-6">
+      <Card className="mt-6 shadow-soft">
         <CardHeader>
-          <CardTitle className="text-base">Booking</CardTitle>
+          <CardTitle className="text-base">{t('detailTitle')}</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-2 text-sm">
-          <Row label="Provider" value={booking.providerDisplayName} />
-          <Row label="Seeker" value={booking.seekerName} />
+        <CardContent className="flex flex-col gap-2.5 text-sm">
+          <Row label={t('provider')} value={booking.providerDisplayName} />
+          <Row label={t('seeker')} value={booking.seekerName} />
           <Row
-            label="When"
+            label={t('when')}
             value={new Date(booking.scheduledAt).toLocaleString()}
           />
-          <Row label="Address" value={booking.address} />
+          <Row label={t('address')} value={booking.address} />
           {booking.quotedAmount !== null && (
             <Row
-              label="Quoted"
+              label={t('quoted')}
               value={`${booking.currency} ${booking.quotedAmount}`}
             />
           )}
-          {booking.note && <Row label="Note" value={booking.note} />}
+          {booking.note && <Row label={t('note')} value={booking.note} />}
         </CardContent>
       </Card>
 
-      <div className="mt-6 flex gap-3">
+      <div className="mt-6 flex flex-wrap gap-3">
         {isSeeker &&
           (booking.status === 'REQUESTED' || booking.status === 'ACCEPTED') && (
             <Button variant="outline" disabled={busy} onClick={() => act('cancel')}>
-              Cancel booking
+              {t('actionCancel')}
             </Button>
           )}
         {!isSeeker && booking.status === 'REQUESTED' && (
           <>
             <Button disabled={busy} onClick={() => act('accept')}>
-              Accept
+              {t('actionAccept')}
             </Button>
             <Button variant="outline" disabled={busy} onClick={() => act('reject')}>
-              Reject
+              {t('actionReject')}
             </Button>
           </>
         )}
         {!isSeeker && booking.status === 'ACCEPTED' && (
           <Button disabled={busy} onClick={() => act('start')}>
-            Start work
+            {t('actionStart')}
           </Button>
         )}
         {!isSeeker && booking.status === 'IN_PROGRESS' && (
           <Button disabled={busy} onClick={() => act('complete')}>
-            Mark complete
+            {t('actionComplete')}
           </Button>
         )}
       </div>

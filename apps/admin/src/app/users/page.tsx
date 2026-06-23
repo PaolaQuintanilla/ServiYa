@@ -1,9 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { Users } from 'lucide-react';
 import { listUsers } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
-import { PageShell, QueryState } from '@/components/page-shell';
+import { PageShell, QueryState, TableShell } from '@/components/page-shell';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -16,6 +18,7 @@ import {
 import { formatDate } from '@/lib/format';
 
 export default function UsersPage() {
+  const t = useTranslations('admin');
   const { data, isPending, isError, error } = useQuery({
     queryKey: queryKeys.users,
     queryFn: listUsers,
@@ -23,25 +26,25 @@ export default function UsersPage() {
   const users = data ?? [];
 
   return (
-    <PageShell title="Users" description="The latest 100 registered users.">
+    <PageShell title={t('usersTitle')} description={t('usersDescription')} icon={Users}>
       <QueryState
         isPending={isPending}
         isError={isError}
         error={error}
         isEmpty={users.length === 0}
-        emptyLabel="No users yet."
+        emptyLabel={t('noUsers')}
       />
       {users.length > 0 && (
-        <div className="rounded-lg border">
+        <TableShell>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Email</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Onboarded</TableHead>
-                <TableHead>2FA</TableHead>
-                <TableHead>Joined</TableHead>
+                <TableHead>{t('colEmail')}</TableHead>
+                <TableHead>{t('colName')}</TableHead>
+                <TableHead>{t('colRole')}</TableHead>
+                <TableHead>{t('colOnboarded')}</TableHead>
+                <TableHead>{t('col2fa')}</TableHead>
+                <TableHead>{t('colJoined')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -54,16 +57,16 @@ export default function UsersPage() {
                   </TableCell>
                   <TableCell>
                     {u.onboardingComplete ? (
-                      <Badge variant="outline">Yes</Badge>
+                      <Badge variant="outline">{t('yes')}</Badge>
                     ) : (
-                      <span className="text-muted-foreground">No</span>
+                      <span className="text-muted-foreground">{t('no')}</span>
                     )}
                   </TableCell>
                   <TableCell>
                     {u.twoFactorEnabled ? (
-                      <Badge variant="outline">On</Badge>
+                      <Badge variant="outline">{t('on')}</Badge>
                     ) : (
-                      <span className="text-muted-foreground">Off</span>
+                      <span className="text-muted-foreground">{t('off')}</span>
                     )}
                   </TableCell>
                   <TableCell>{formatDate(u.createdAt)}</TableCell>
@@ -71,7 +74,7 @@ export default function UsersPage() {
               ))}
             </TableBody>
           </Table>
-        </div>
+        </TableShell>
       )}
     </PageShell>
   );

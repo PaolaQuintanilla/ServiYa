@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { MessageSquare } from 'lucide-react';
 import { listBookingMessages } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
-import { PageShell, QueryState } from '@/components/page-shell';
+import { PageShell, QueryState, TableShell } from '@/components/page-shell';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -18,6 +20,7 @@ import {
 import { formatDateTime } from '@/lib/format';
 
 export default function BookingMessagesPage() {
+  const t = useTranslations('admin');
   const params = useParams<{ id: string }>();
   const { data, isPending, isError, error } = useQuery({
     queryKey: queryKeys.bookingMessages(params.id),
@@ -27,14 +30,15 @@ export default function BookingMessagesPage() {
 
   return (
     <PageShell
-      title="Booking messages"
-      description="Read-only thread for moderation."
+      title={t('messagesTitle')}
+      description={t('messagesDescription')}
+      icon={MessageSquare}
       actions={
         <Link
           href="/bookings"
           className="text-sm text-muted-foreground hover:text-foreground"
         >
-          ← Back to bookings
+          {t('backToBookings')}
         </Link>
       }
     >
@@ -43,17 +47,17 @@ export default function BookingMessagesPage() {
         isError={isError}
         error={error}
         isEmpty={messages.length === 0}
-        emptyLabel="No messages on this booking."
+        emptyLabel={t('noMessages')}
       />
       {messages.length > 0 && (
-        <div className="rounded-lg border">
+        <TableShell>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Time</TableHead>
-                <TableHead>Sender</TableHead>
-                <TableHead>Message</TableHead>
-                <TableHead>Flag</TableHead>
+                <TableHead>{t('colTime')}</TableHead>
+                <TableHead>{t('colSender')}</TableHead>
+                <TableHead>{t('colMessage')}</TableHead>
+                <TableHead>{t('colFlag')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -65,13 +69,15 @@ export default function BookingMessagesPage() {
                   <TableCell>{m.senderName}</TableCell>
                   <TableCell className="whitespace-pre-wrap">{m.body}</TableCell>
                   <TableCell>
-                    {m.redacted && <Badge variant="destructive">redacted</Badge>}
+                    {m.redacted && (
+                      <Badge variant="destructive">{t('redacted')}</Badge>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-        </div>
+        </TableShell>
       )}
     </PageShell>
   );

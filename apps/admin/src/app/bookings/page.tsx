@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { CalendarDays, MessageSquare } from 'lucide-react';
 import { listBookings } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
-import { PageShell, QueryState } from '@/components/page-shell';
+import { PageShell, QueryState, TableShell } from '@/components/page-shell';
 import { BookingStatusBadge } from '@/components/status-badge';
 import {
   Table,
@@ -17,6 +19,7 @@ import {
 import { formatDateTime, formatMoney } from '@/lib/format';
 
 export default function BookingsPage() {
+  const t = useTranslations('admin');
   const { data, isPending, isError, error } = useQuery({
     queryKey: queryKeys.bookings,
     queryFn: listBookings,
@@ -24,26 +27,26 @@ export default function BookingsPage() {
   const bookings = data ?? [];
 
   return (
-    <PageShell title="Bookings" description="The latest 100 bookings.">
+    <PageShell title={t('bookingsTitle')} description={t('bookingsDescription')} icon={CalendarDays}>
       <QueryState
         isPending={isPending}
         isError={isError}
         error={error}
         isEmpty={bookings.length === 0}
-        emptyLabel="No bookings yet."
+        emptyLabel={t('noBookings')}
       />
       {bookings.length > 0 && (
-        <div className="rounded-lg border">
+        <TableShell>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Service</TableHead>
-                <TableHead>Provider</TableHead>
-                <TableHead>Seeker</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-                <TableHead>Scheduled</TableHead>
-                <TableHead className="text-right">Messages</TableHead>
+                <TableHead>{t('colService')}</TableHead>
+                <TableHead>{t('colProvider')}</TableHead>
+                <TableHead>{t('colSeeker')}</TableHead>
+                <TableHead>{t('colStatus')}</TableHead>
+                <TableHead className="text-right">{t('colAmount')}</TableHead>
+                <TableHead>{t('colScheduled')}</TableHead>
+                <TableHead className="text-right">{t('colMessages')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -62,16 +65,17 @@ export default function BookingsPage() {
                   <TableCell className="text-right">
                     <Link
                       href={`/bookings/${b.id}`}
-                      className="text-sm text-primary hover:underline"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
                     >
-                      View
+                      <MessageSquare className="size-3.5" aria-hidden />
+                      {t('view')}
                     </Link>
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-        </div>
+        </TableShell>
       )}
     </PageShell>
   );

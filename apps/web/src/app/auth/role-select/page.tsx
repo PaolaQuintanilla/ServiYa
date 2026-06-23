@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Wrench, Users } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Search, Wrench, Users, type LucideIcon } from 'lucide-react';
 import type { RoleSelection } from '@a-la-orden/shared-types';
 import { setRole } from '@/lib/api-client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,31 +11,18 @@ type Choice = RoleSelection['role'];
 
 const CHOICES: {
   value: Choice;
-  title: string;
-  description: string;
-  icon: typeof Search;
+  titleKey: string;
+  descKey: string;
+  icon: LucideIcon;
+  tone: string;
 }[] = [
-  {
-    value: 'SEEKER',
-    title: 'I need help',
-    description: 'Find and hire trusted local providers.',
-    icon: Search,
-  },
-  {
-    value: 'PROVIDER',
-    title: 'I offer services',
-    description: 'List your services and get booked.',
-    icon: Wrench,
-  },
-  {
-    value: 'BOTH',
-    title: 'Both',
-    description: 'Hire help and offer your own services.',
-    icon: Users,
-  },
+  { value: 'SEEKER', titleKey: 'seekerTitle', descKey: 'seekerDesc', icon: Search, tone: 'bg-grad-violet' },
+  { value: 'PROVIDER', titleKey: 'providerTitle', descKey: 'providerDesc', icon: Wrench, tone: 'bg-grad-aqua' },
+  { value: 'BOTH', titleKey: 'bothTitle', descKey: 'bothDesc', icon: Users, tone: 'bg-grad-mint' },
 ];
 
 export default function RoleSelectPage() {
+  const t = useTranslations('roleSelect');
   const [submitting, setSubmitting] = useState<Choice | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,20 +36,18 @@ export default function RoleSelectPage() {
       const next = role === 'SEEKER' ? '/account' : '/provider/profile';
       window.location.assign(next);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong.');
+      setError(e instanceof Error ? e.message : t('error'));
       setSubmitting(null);
     }
   };
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-12">
-      <h1 className="text-2xl font-semibold">How will you use A la orden?</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        You can change this later in your account.
-      </p>
+    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:py-12">
+      <h1 className="text-2xl font-bold">{t('title')}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
 
       <div className="mt-6 flex flex-col gap-3">
-        {CHOICES.map(({ value, title, description, icon: Icon }) => (
+        {CHOICES.map(({ value, titleKey, descKey, icon: Icon, tone }) => (
           <button
             key={value}
             type="button"
@@ -69,18 +55,18 @@ export default function RoleSelectPage() {
             onClick={() => choose(value)}
             className="text-left disabled:opacity-60"
           >
-            <Card className="transition-colors hover:border-primary/50 hover:bg-muted/40">
+            <Card className="group shadow-soft transition-all hover:-translate-y-0.5 hover:border-primary/40">
               <CardContent className="flex items-center gap-4 p-5">
-                <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <Icon className="size-5" />
+                <span className={`grid size-12 shrink-0 place-items-center rounded-2xl text-white shadow-soft ${tone}`}>
+                  <Icon className="size-6" aria-hidden />
                 </span>
-                <div>
-                  <p className="font-medium">{title}</p>
-                  <p className="text-sm text-muted-foreground">{description}</p>
+                <div className="min-w-0">
+                  <p className="font-semibold">{t(titleKey)}</p>
+                  <p className="text-sm text-muted-foreground">{t(descKey)}</p>
                 </div>
                 {submitting === value && (
                   <span className="ml-auto text-sm text-muted-foreground">
-                    Saving…
+                    {t('saving')}
                   </span>
                 )}
               </CardContent>

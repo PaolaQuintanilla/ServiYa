@@ -3,17 +3,13 @@
 import { useState } from 'react';
 import { Controller, type Resolver, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
+import { Star } from 'lucide-react';
 import { reviewInputSchema, type ReviewInput } from '@a-la-orden/validation';
 import { createReview } from '@/lib/api-client';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 interface ReviewFormProps {
   bookingId: string;
@@ -21,6 +17,7 @@ interface ReviewFormProps {
 }
 
 export function ReviewForm({ bookingId, revieweeName }: ReviewFormProps) {
+  const t = useTranslations('reviews');
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -36,7 +33,7 @@ export function ReviewForm({ bookingId, revieweeName }: ReviewFormProps) {
   if (submitted) {
     return (
       <p className="text-sm text-muted-foreground">
-        Thanks for reviewing {revieweeName}.
+        {t('thanks', { name: revieweeName })}
       </p>
     );
   }
@@ -47,34 +44,39 @@ export function ReviewForm({ bookingId, revieweeName }: ReviewFormProps) {
       await createReview(bookingId, values);
       setSubmitted(true);
     } catch (e) {
-      setFormError(e instanceof Error ? e.message : 'Could not submit review.');
+      setFormError(e instanceof Error ? e.message : t('submitError'));
     }
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-      <h3 className="font-medium">Review {revieweeName}</h3>
-      <div className="flex w-28 flex-col gap-1.5">
-        <Label>Rating</Label>
+      <h3 className="font-semibold">{t('reviewHeading', { name: revieweeName })}</h3>
+      <div className="flex flex-col gap-1.5">
+        <Label>{t('rating')}</Label>
         <Controller
           name="rating"
           control={control}
           render={({ field }) => (
-            <Select
-              value={String(field.value)}
-              onValueChange={(v) => field.onChange(Number(v))}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {[5, 4, 3, 2, 1].map((n) => (
-                  <SelectItem key={n} value={String(n)}>
-                    {n} ★
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-label={`${n}`}
+                  onClick={() => field.onChange(n)}
+                  className="rounded-md p-0.5 transition-transform hover:scale-110"
+                >
+                  <Star
+                    className={cn(
+                      'size-7',
+                      n <= field.value
+                        ? 'fill-amber text-amber'
+                        : 'text-muted-foreground/30',
+                    )}
+                  />
+                </button>
+              ))}
+            </div>
           )}
         />
         {errors.rating && (
@@ -82,10 +84,10 @@ export function ReviewForm({ bookingId, revieweeName }: ReviewFormProps) {
         )}
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label>Comment</Label>
+        <Label>{t('comment')}</Label>
         <textarea
           rows={3}
-          className="flex min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-16 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           {...register('comment')}
         />
         {errors.comment && (
@@ -94,7 +96,7 @@ export function ReviewForm({ bookingId, revieweeName }: ReviewFormProps) {
       </div>
       {formError && <p className="text-sm text-destructive">{formError}</p>}
       <Button type="submit" disabled={isSubmitting} className="self-start">
-        {isSubmitting ? 'Submitting…' : 'Submit review'}
+        {isSubmitting ? t('submitting') : t('submit')}
       </Button>
     </form>
   );

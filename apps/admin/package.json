@@ -9,7 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@a-la-orden/i18n": "workspace:*",
     "@a-la-orden/shared-types": "workspace:*",
+    "@a-la-orden/ui": "workspace:*",
     "@a-la-orden/validation": "workspace:*",
     "@base-ui/react": "^1.5.0",
     "@hookform/resolvers": "^5.2.2",
@@ -20,6 +22,7 @@
     "clsx": "^2.1.1",
     "lucide-react": "^1.17.0",
     "next": "16.2.7",
+    "next-intl": "^4.13.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-hook-form": "^7.64.0",

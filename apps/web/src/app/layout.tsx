@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Bricolage_Grotesque, Geist_Mono } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -21,27 +23,32 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Casero — servicios de confianza cerca de ti",
-  description:
-    "Encuentra caseros verificados para limpieza, plomería y más. Reseñas reales y reserva en minutos.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return {
+    title: t("title"),
+    description: t("description"),
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
   return (
     <html
-      lang="es"
+      lang={locale}
       className={`${sans.variable} ${heading.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <Providers>
-          <SiteHeader />
-          <div className="flex flex-1 flex-col">{children}</div>
-        </Providers>
+      <body className="min-h-dvh flex flex-col">
+        <NextIntlClientProvider>
+          <Providers>
+            <SiteHeader />
+            <div className="flex flex-1 flex-col">{children}</div>
+          </Providers>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

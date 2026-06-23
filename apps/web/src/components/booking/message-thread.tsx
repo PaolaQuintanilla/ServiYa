@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import type { BookingStatus } from '@a-la-orden/shared-types';
 import { listMessages, sendMessage } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
@@ -22,6 +23,7 @@ export function MessageThread({
   currentUserId: string;
 }) {
   const qc = useQueryClient();
+  const t = useTranslations('messages');
   const [draft, setDraft] = useState('');
 
   const { data: messages = [], isPending } = useQuery({
@@ -52,23 +54,20 @@ export function MessageThread({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Messages</CardTitle>
+        <CardTitle className="text-base">{t('title')}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {preConfirm && (
-          <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
-            Contact details (phone, email, social) are hidden until the booking
-            is accepted. Keep the conversation on the platform.
+          <p className="rounded-lg bg-amber-wash px-3 py-2 text-xs text-foreground/80">
+            {t('banner')}
           </p>
         )}
 
         <div className="flex max-h-80 flex-col gap-2 overflow-y-auto">
           {isPending ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
+            <p className="text-sm text-muted-foreground">…</p>
           ) : messages.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No messages yet. Say hello.
-            </p>
+            <p className="text-sm text-muted-foreground">{t('empty')}</p>
           ) : (
             messages.map((m) => {
               const mine = m.senderId === currentUserId;
@@ -99,7 +98,7 @@ export function MessageThread({
                       hour: '2-digit',
                       minute: '2-digit',
                     })}
-                    {m.redacted && ' · contact info hidden'}
+                    {m.redacted && ` · ${t('redactedHint')}`}
                   </span>
                 </div>
               );
@@ -108,20 +107,18 @@ export function MessageThread({
         </div>
 
         {isDead ? (
-          <p className="text-xs text-muted-foreground">
-            This booking is {status.toLowerCase()}; messaging is closed.
-          </p>
+          <p className="text-xs text-muted-foreground">{t('closed')}</p>
         ) : (
           <form onSubmit={onSubmit} className="flex gap-2">
             <Input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Write a message…"
+              placeholder={t('placeholder')}
               maxLength={2000}
               disabled={send.isPending}
             />
             <Button type="submit" disabled={send.isPending || !draft.trim()}>
-              {send.isPending ? 'Sending…' : 'Send'}
+              {send.isPending ? t('sending') : t('send')}
             </Button>
           </form>
         )}
